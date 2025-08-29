@@ -1,0 +1,38 @@
+services:
+  webserver:
+    build: ./nginx
+    container_name: nginx-isadora
+    ports:
+      - "8080:80"
+    volumes:
+      - isadora-volume:/usr/share/nginx/html
+    networks:
+      - app-network
+  
+  ftpserver:
+    build: ./ftp
+    container_name: ftp_isadora
+    ports:
+      - "21:21"
+      - "21000-21010:21000-21010"
+    environment:
+      - FTP_USER=isadora
+      - FTP_PASS=senha123
+      - PASV_ENABLE=YES
+      - PASV_MIN_PORT=21000
+      - PASV_MAX_PORT=21010
+      - WRITE_ENABLE=YES
+    volumes:
+      - isadora-volume:/home/vsftpd/isadora
+    networks:
+      - app-network
+    depends_on:
+      - webserver
+
+volumes:
+  isadora-volume:
+    name: isadora-volume
+
+networks:
+  app-network:
+    driver: bridge
